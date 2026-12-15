@@ -6,7 +6,7 @@ from users.models import Payment
 from users.serializers import PaymentSerializer
 
 
-class PaymentListAPIView(generics.ListCreateAPIView):
+class PaymentListAPIView(generics.ListAPIView):
     queryset = Payment.objects.all()
     serializer_class = PaymentSerializer
     filter_backends = [DjangoFilterBackend, OrderingFilter]
