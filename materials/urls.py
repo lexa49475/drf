@@ -7,20 +7,15 @@ from materials.views import (
     LessonRetrieveUpdateDestroyAPIView,
 )
 
-
 router = DefaultRouter()
-router.register(r'courses', CourseViewSet, basename='courses')
+router.register(r"courses", CourseViewSet, basename="courses")
 
 urlpatterns = [
-    path('', include(router.urls)),
+    path("", include(router.urls)),
+    path("lessons/", LessonListCreateAPIView.as_view(), name="lesson-list"),
     path(
-        'lessons/',
-        LessonListCreateAPIView.as_view(),
-        name='lesson-list'
-    ),
-    path(
-        'lessons/<int:pk>/',
+        "lessons/<int:pk>/",
         LessonRetrieveUpdateDestroyAPIView.as_view(),
-        name='lesson-detail'
+        name="lesson-detail",
     ),
 ]

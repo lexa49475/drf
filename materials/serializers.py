@@ -6,7 +6,7 @@ from materials.models import Course, Lesson
 class LessonSerializer(serializers.ModelSerializer):
     class Meta:
         model = Lesson
-        fields = '__all__'
+        fields = "__all__"
 
 
 class CourseSerializer(serializers.ModelSerializer):
@@ -15,14 +15,7 @@ class CourseSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Course
-        fields = [
-            'id',
-            'title',
-            'preview',
-            'description',
-            'lessons_count',
-            'lessons'
-        ]
+        fields = ["id", "title", "preview", "description", "lessons_count", "lessons"]
 
     def get_lessons_count(self, obj):
         return obj.lessons.count()
