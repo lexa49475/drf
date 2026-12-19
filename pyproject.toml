@@ -3,14 +3,15 @@ name = "drf"
 version = "0.1.0"
 description = ""
 authors = [
-    {name = "@Alserloz",email = "alseksey.s.lozhkin@gmail.com"}
+    {name = "Alexey Kirillov", email = "lexa152@gmail.com"}
 ]
 requires-python = "^3.12"
 dependencies = [
     "django (>=5.2,<5.3)",
     "djangorestframework (>=3.18.3,<4.0.0)",
     "pillow (>=13.0.0,<14.0.0)",
-    "python-dotenv (>=1.2.4,<2.0.0)"
+    "python-dotenv (>=1.2.4,<2.0.0)",
+    "django-filter (>=26.2,<27.0)"
 ]
 
 
@@ -23,5 +24,18 @@ package-mode = false
 
 [dependency-groups]
 dev = [
-    "djangorestframework-stubs (>=3.18.2,<4.0.0)"
+    "djangorestframework-stubs (>=3.18.2,<4.0.0)",
+    "black (>=26.12.0,<27.0.0)",
+    "isort (>=9.0.2,<10.0.0)",
+    "flake8 (>=7.5.0,<8.0.0)"
 ]
+
+[tool.black]
+line-length = 88
+target-version = ["py312"]
+extend-exclude = "(migrations|media)"
+
+[tool.isort]
+profile = "black"
+skip = [".venv", "migrations", "media"]
+skip_glob = ["**/migrations/*", "**/media/*"]
