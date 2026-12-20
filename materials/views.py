@@ -7,11 +7,13 @@ from rest_framework.views import APIView
 from materials.models import Course, Lesson, Subscription
 from materials.permissions import IsModerator, IsOwner, is_moderator
 from materials.serializers import CourseSerializer, LessonSerializer
+from materials.paginators import StandardResultsSetPagination
 
 
 class CourseViewSet(viewsets.ModelViewSet):
     queryset = Course.objects.all()
     serializer_class = CourseSerializer
+    pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):
         if self.action == "list" and not is_moderator(self.request.user):
@@ -36,6 +38,7 @@ class CourseViewSet(viewsets.ModelViewSet):
 class LessonListCreateAPIView(generics.ListCreateAPIView):
     queryset = Lesson.objects.all()
     serializer_class = LessonSerializer
+    pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):
         if self.request.method in ("GET", "HEAD") and not is_moderator(
