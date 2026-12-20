@@ -8,3 +8,5 @@ media/
 .DS_Store
 .ruff_cache/
 postman/
+.coverage
+htmlcov/
