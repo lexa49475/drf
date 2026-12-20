@@ -5,20 +5,20 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from materials.models import Course, Lesson, Subscription
+from materials.paginators import StandardResultsSetPagination
 from materials.permissions import IsModerator, IsOwner, is_moderator
 from materials.serializers import CourseSerializer, LessonSerializer
-from materials.paginators import StandardResultsSetPagination
 
 
 class CourseViewSet(viewsets.ModelViewSet):
-    queryset = Course.objects.all()
+    queryset = Course.objects.order_by("id")
     serializer_class = CourseSerializer
     pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):
         if self.action == "list" and not is_moderator(self.request.user):
-            return Course.objects.filter(owner=self.request.user)
-        return Course.objects.all()
+            return self.queryset.filter(owner=self.request.user)
+        return self.queryset
 
     def get_permissions(self):
         if self.action == "create":
@@ -36,7 +36,7 @@ class CourseViewSet(viewsets.ModelViewSet):
 
 
 class LessonListCreateAPIView(generics.ListCreateAPIView):
-    queryset = Lesson.objects.all()
+    queryset = Lesson.objects.order_by("id")
     serializer_class = LessonSerializer
     pagination_class = StandardResultsSetPagination
 
@@ -44,8 +44,8 @@ class LessonListCreateAPIView(generics.ListCreateAPIView):
         if self.request.method in ("GET", "HEAD") and not is_moderator(
             self.request.user
         ):
-            return Lesson.objects.filter(owner=self.request.user)
-        return Lesson.objects.all()
+            return self.queryset.filter(owner=self.request.user)
+        return self.queryset
 
     def get_permissions(self):
         if self.request.method == "POST":
