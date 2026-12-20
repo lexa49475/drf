@@ -5,7 +5,8 @@
     "fields": {
       "title": "Python",
       "preview": null,
-      "description": "Базовый курс"
+      "description": "Базовый курс",
+      "owner": 1
     }
   },
   {
@@ -16,7 +17,8 @@
       "title": "Введение",
       "description": "Первый урок",
       "preview": null,
-      "video_url": "https://youtube.com/watch?v=test"
+      "video_url": "https://youtube.com/watch?v=test",
+      "owner": 1
     }
   }
 ]
