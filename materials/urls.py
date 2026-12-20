@@ -19,5 +19,5 @@ urlpatterns = [
         LessonRetrieveUpdateDestroyAPIView.as_view(),
         name="lesson-detail",
     ),
-    path("subscription/", SubscriptionAPIView.as_view(), name="subscription"),
+    path("subscribe/", SubscriptionAPIView.as_view(), name="subscribe"),
 ]
