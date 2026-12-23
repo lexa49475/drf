@@ -27,7 +27,8 @@
 - Poetry
 - django-filter
 - coverage (dev)
-- SQLite
+- PostgreSQL
+- psycopg
 
 ## Запуск
 
@@ -43,21 +44,36 @@
    cp .env.example .env
    ```
 
-   В `.env` указать свой `SECRET_KEY`.
+   В `.env` указать `SECRET_KEY` и параметры подключения к PostgreSQL:
 
-3. Применить миграции:
+    ```bash
+    DB_NAME=drf
+    DB_USER=drf
+    DB_PASSWORD=drf
+    DB_HOST=127.0.0.1
+    DB_PORT=5432
+    ```
+
+3. Подготовить PostgreSQL. Убедиться, что сервер запущен, и создать роль и базу:
+
+   ```bash
+   psql -d postgres -c "CREATE ROLE drf WITH LOGIN PASSWORD 'drf' CREATEDB;"
+   psql -d postgres -c "CREATE DATABASE drf OWNER drf;"
+   ```
+   Для запуска тестов пользователь PostgreSQL должен иметь право создавать базы (`CREATEDB`).
+4. Применить миграции:
 
    ```bash
    poetry run python manage.py migrate
    ```
 
-4. Создать суперпользователя:
+5. Создать суперпользователя:
 
    ```bash
    poetry run python manage.py createsuperuser
    ```
 
-5. Загрузить тестовые данные:
+6. Загрузить тестовые данные:
 
    ```bash
    poetry run python manage.py loaddata groups courses_lessons payments
@@ -65,7 +81,7 @@
 
    `groups.json` создаёт группу `moderators`. Остальные фикстуры рассчитаны на пользователя с `id=1` — на чистой базе это первый суперпользователь из предыдущего шага.
 
-6. Запустить сервер:
+7. Запустить сервер:
 
    ```bash
    poetry run python manage.py runserver
