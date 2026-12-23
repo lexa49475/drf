@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404
-from rest_framework import generics, viewsets
+from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
+from rest_framework import generics, serializers, viewsets
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -71,6 +72,24 @@ class LessonRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
 
 
 class SubscriptionAPIView(APIView):
+    @extend_schema(
+        summary="Переключить подписку на курс",
+        description=(
+            "Создаёт подписку, если её нет, или удаляет, " "если она уже есть."
+        ),
+        request=inline_serializer(
+            name="SubscriptionRequest",
+            fields={"course_id": serializers.IntegerField()},
+        ),
+        responses={
+            200: inline_serializer(
+                name="SubscriptionResponse",
+                fields={"message": serializers.CharField()},
+            ),
+            401: OpenApiResponse(description="Требуется авторизация"),
+            404: OpenApiResponse(description="Курс не найден"),
+        },
+    )
     def post(self, request, *args, **kwargs):
         course_id = request.data.get("course_id")
         course = get_object_or_404(Course, id=course_id)
