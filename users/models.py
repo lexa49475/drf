@@ -90,6 +90,12 @@ class User(AbstractBaseUser, PermissionsMixin):
 PAYMENT_METHOD_CHOICES = (
     ("cash", "Наличные"),
     ("transfer", "Перевод на счет"),
+    ("card", "Карта"),
+)
+PAYMENT_STATUS_CHOICES = (
+    ("pending", "Ожидание оплаты"),
+    ("paid", "Оплачен"),
+    ("canceled", "Отменен"),
 )
 
 
@@ -129,6 +135,32 @@ class Payment(models.Model):
         max_length=20,
         choices=PAYMENT_METHOD_CHOICES,
         verbose_name="Способ оплаты",
+    )
+    stripe_product_id = models.CharField(
+        max_length=255,
+        blank=True,
+        verbose_name="ID продукта Stripe",
+    )
+    stripe_price_id = models.CharField(
+        max_length=255,
+        blank=True,
+        verbose_name="ID цены Stripe",
+    )
+    stripe_session_id = models.CharField(
+        max_length=255,
+        blank=True,
+        verbose_name="ID сессии Stripe",
+    )
+    payment_link = models.URLField(
+        max_length=500,
+        blank=True,
+        verbose_name="Ссылка на оплату",
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=PAYMENT_STATUS_CHOICES,
+        default="pending",
+        verbose_name="Статус",
     )
 
     class Meta:
