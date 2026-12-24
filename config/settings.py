@@ -133,3 +133,7 @@ STRIPE_SUCCESS_URL = os.getenv(
 STRIPE_CANCEL_URL = os.getenv(
     "STRIPE_CANCEL_URL", "http://localhost:8000/payment-cancel/"
 )
+STRIPE_API_URL = os.getenv(
+    "STRIPE_API_URL",
+    "https://api.stripe.com/v1",
+).rstrip("/")
