@@ -16,6 +16,8 @@
 - владелец у курса и урока;
 - разграничение доступа для обычных пользователей и модераторов;
 - список платежей с фильтрацией и сортировкой;
+- оплата курсов через Stripe;
+- документация API через drf-spectacular;
 - тесты и отчёт о покрытии.
 
 ## Стек
@@ -26,6 +28,8 @@
 - djangorestframework-simplejwt
 - Poetry
 - django-filter
+- drf-spectacular
+- requests
 - coverage (dev)
 - PostgreSQL
 - psycopg
@@ -44,7 +48,7 @@
    cp .env.example .env
    ```
 
-   В `.env` указать `SECRET_KEY` и параметры подключения к PostgreSQL:
+   В `.env` указать `SECRET_KEY`, параметры подключения к PostgreSQL и Stripe:
 
     ```bash
     DB_NAME=drf
@@ -52,6 +56,11 @@
     DB_PASSWORD=drf
     DB_HOST=127.0.0.1
     DB_PORT=5432
+
+    STRIPE_SECRET_KEY=sk_test_...
+    STRIPE_API_URL=https://api.stripe.com/v1
+    STRIPE_SUCCESS_URL=http://localhost:8000/payment-success/
+    STRIPE_CANCEL_URL=http://localhost:8000/payment-cancel/
     ```
 
 3. Подготовить PostgreSQL. Убедиться, что сервер запущен, и создать роль и базу:
@@ -133,9 +142,19 @@ Authorization: Bearer <access>
 - `POST /api/subscribe/` — поставить или снять подписку на курс;
 - `GET /api/payments/` — список платежей:
   - фильтры: `paid_course`, `paid_lesson`, `payment_method`;
-  - сортировка: `ordering=payment_date` или `ordering=-payment_date`.
+  - сортировка: `ordering=payment_date` или `ordering=-payment_date`;
+- `POST /api/payments/` — создать платёж и получить ссылку на оплату;
+- `GET /api/payments/{id}/status/` — проверить и синхронизировать статус платежа.
 
 Все эндпоинты, кроме `/api/token/`, `/api/token/refresh/` и регистрации, требуют JWT.
+
+## Документация
+
+Документация API доступна без JWT:
+
+- `/schema/` — OpenAPI-схема;
+- `/swagger/` — Swagger UI;
+- `/redoc/` — Redoc.
 
 ## Валидация ссылок
 
@@ -182,6 +201,49 @@ Authorization: Bearer <access>
 ```
 
 В ответе курса есть поле `is_subscribed`, которое показывает, подписан ли текущий пользователь на этот курс.
+
+## Оплата через Stripe
+
+Платежи создаются через Stripe Checkout. Для этого нужны `STRIPE_SECRET_KEY`, `STRIPE_SUCCESS_URL` и `STRIPE_CANCEL_URL` из `.env`.
+
+Создание платежа:
+
+```text
+POST /api/payments/
+Content-Type: application/json
+Authorization: Bearer <access>
+```
+
+```json
+{
+  "paid_course": 1,
+  "amount": "1000.00"
+}
+```
+
+Сумма указывается в рублях, в Stripe передаётся в копейках. Способ оплаты устанавливается как `card`. Создаются продукт, цена и Checkout Session; их ID и ссылка сохраняются в `Payment`, статус — `pending`.
+
+В ответе возвращаются данные платежа и ссылка:
+
+```json
+{
+  "id": 1,
+  "paid_course": 1,
+  "amount": "1000.00",
+  "payment_method": "card",
+  "payment_link": "https://checkout.stripe.com/...",
+  "status": "pending"
+}
+```
+
+Проверка статуса:
+
+```text
+GET /api/payments/{id}/status/
+Authorization: Bearer <access>
+```
+
+Статус в модели синхронизируется со Stripe: оплаченная сессия получает `paid`, истёкшая — `canceled`.
 
 ## Пагинация
 
