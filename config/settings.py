@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "users",
     "materials",
     "drf_spectacular",
+    "django_celery_beat",
 ]
 
 AUTH_USER_MODEL = "users.User"
@@ -43,6 +44,7 @@ REST_FRAMEWORK = {
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+    "UPDATE_LAST_LOGIN": True,
 }
 
 MIDDLEWARE = [
@@ -107,6 +109,18 @@ LANGUAGE_CODE = "ru"
 
 TIME_ZONE = "Europe/Moscow"
 
+CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
+CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/0")
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_TASK_TRACK_STARTED = True
+CELERY_TASK_TIME_LIMIT = 30 * 60
+CELERY_BEAT_SCHEDULE = {
+    "block-inactive-users": {
+        "task": "users.tasks.block_inactive_users",
+        "schedule": timedelta(days=1),
+    }
+}
+
 USE_I18N = True
 
 USE_TZ = True
@@ -137,3 +151,6 @@ STRIPE_API_URL = os.getenv(
     "STRIPE_API_URL",
     "https://api.stripe.com/v1",
 ).rstrip("/")
+
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "noreply@console.com"

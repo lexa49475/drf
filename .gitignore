@@ -10,3 +10,5 @@ media/
 postman/
 .coverage
 htmlcov/
+celerybeat-schedule*
+celerybeat.pid

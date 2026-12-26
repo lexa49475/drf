@@ -17,6 +17,8 @@
 - разграничение доступа для обычных пользователей и модераторов;
 - список платежей с фильтрацией и сортировкой;
 - оплата курсов через Stripe;
+- асинхронная отправка писем подписчикам при обновлении курса или урока;
+- периодическая блокировка пользователей, не заходивших более месяца;
 - документация API через drf-spectacular;
 - тесты и отчёт о покрытии.
 
@@ -33,6 +35,9 @@
 - coverage (dev)
 - PostgreSQL
 - psycopg
+- Celery
+- django-celery-beat
+- Redis
 
 ## Запуск
 
@@ -48,7 +53,7 @@
    cp .env.example .env
    ```
 
-   В `.env` указать `SECRET_KEY`, параметры подключения к PostgreSQL и Stripe:
+   В `.env` указать `SECRET_KEY`, параметры подключения к PostgreSQL, Stripe и Redis:
 
     ```bash
     DB_NAME=drf
@@ -61,6 +66,9 @@
     STRIPE_API_URL=https://api.stripe.com/v1
     STRIPE_SUCCESS_URL=http://localhost:8000/payment-success/
     STRIPE_CANCEL_URL=http://localhost:8000/payment-cancel/
+
+    CELERY_BROKER_URL=redis://localhost:6379/0
+    CELERY_RESULT_BACKEND=redis://localhost:6379/0
     ```
 
 3. Подготовить PostgreSQL. Убедиться, что сервер запущен, и создать роль и базу:
@@ -94,6 +102,20 @@
 
    ```bash
    poetry run python manage.py runserver
+   ```
+
+8. Для фоновых задач запустить Redis, а затем worker и beat в отдельных терминалах:
+
+   ```bash
+   redis-server
+   ```
+
+   ```bash
+   poetry run celery -A config worker -l INFO
+   ```
+
+   ```bash
+   poetry run celery -A config beat -l INFO
    ```
 
 ## Авторизация
@@ -244,6 +266,16 @@ Authorization: Bearer <access>
 ```
 
 Статус в модели синхронизируется со Stripe: оплаченная сессия получает `paid`, истёкшая — `canceled`.
+
+## Фоновые задачи
+
+Для фоновых задач используется Celery и Redis. Адреса брокера и результата берутся из `.env`.
+
+При обновлении курса или урока подписчикам отправляется письмо через задачу `materials.tasks.send_course_update_email`. В учебном проекте письма выводятся в консоль worker. Уведомление отправляется, только если курс не обновлялся более 4 часов.
+
+Celery Beat раз в сутки запускает `users.tasks.block_inactive_users`. Пользователи, не заходившие более 30 дней, получают `is_active=False`.
+
+Запуск worker и beat описан в шаге 8 раздела «Запуск».
 
 ## Пагинация
 
