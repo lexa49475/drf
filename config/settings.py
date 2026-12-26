@@ -144,3 +144,6 @@ STRIPE_API_URL = os.getenv(
     "STRIPE_API_URL",
     "https://api.stripe.com/v1",
 ).rstrip("/")
+
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "noreply@console.com"

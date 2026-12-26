@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import generics, serializers, viewsets
 from rest_framework.permissions import IsAuthenticated
@@ -9,6 +12,7 @@ from materials.models import Course, Lesson, Subscription
 from materials.paginators import StandardResultsSetPagination
 from materials.permissions import IsModerator, IsOwner, is_moderator
 from materials.serializers import CourseSerializer, LessonSerializer
+from materials.tasks import send_course_update_email
 
 
 class CourseViewSet(viewsets.ModelViewSet):
@@ -34,6 +38,12 @@ class CourseViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+    def perform_update(self, serializer):
+        updated_at = serializer.instance.updated_at
+        course = serializer.save()
+        if timezone.now() - updated_at > timedelta(hours=4):
+            send_course_update_email.delay(course.id)
 
 
 class LessonListCreateAPIView(generics.ListCreateAPIView):
@@ -69,6 +79,16 @@ class LessonRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
         else:
             permission_classes = [IsAuthenticated, IsModerator | IsOwner]
         return [permission() for permission in permission_classes]
+
+    def perform_update(self, serializer):
+        lesson = serializer.save()
+        course = lesson.course
+
+        if timezone.now() - course.updated_at > timedelta(hours=4):
+            send_course_update_email.delay(course.id)
+
+        course.updated_at = timezone.now()
+        course.save(update_fields=["updated_at"])
 
 
 class SubscriptionAPIView(APIView):
