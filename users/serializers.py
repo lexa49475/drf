@@ -63,3 +63,20 @@ class PaymentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Payment
         fields = "__all__"
+
+
+class PaymentCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Payment
+        fields = ["paid_course", "amount"]
+        extra_kwargs = {
+            "paid_course": {
+                "required": True,
+                "allow_null": False,
+            },
+        }
+
+    def validate_amount(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Сумма должна быть больше нуля")
+        return value
