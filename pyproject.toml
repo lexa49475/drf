@@ -15,7 +15,10 @@ dependencies = [
     "djangorestframework-simplejwt (>=5.5.1,<6.0.0)",
     "psycopg[binary] (>=3.3.11,<4.0.0)",
     "drf-spectacular (>=0.30.0,<0.31.0)",
-    "requests (>=2.34.2,<3.0.0)"
+    "requests (>=2.34.2,<3.0.0)",
+    "celery (>=5.7.0,<6.0.0)",
+    "django-celery-beat (>=2.9.0,<3.0.0)",
+    "redis (>=8.2.1,<9.0.0)"
 ]
 
 
